@@ -3,8 +3,6 @@
 
 import numpy as np
 
-initialize = __import__('0-initialize').initialize
-
 
 def kmeans(X, k, iterations=1000):
     """Performs K-means clustering on a dataset."""
@@ -23,12 +21,14 @@ def kmeans(X, k, iterations=1000):
     if iterations <= 0:
         return None, None
 
-    C = initialize(X, k)
-    if C is None:
-        return None, None
-
     min_values = np.min(X, axis=0)
     max_values = np.max(X, axis=0)
+
+    C = np.random.uniform(
+        min_values,
+        max_values,
+        size=(k, X.shape[1])
+    )
 
     for i in range(iterations):
         distances = np.linalg.norm(
