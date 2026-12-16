@@ -32,16 +32,25 @@ def expectation(X, pi, m, S):
     if S.shape != (k, d, d):
         return None, None
 
-    if not np.all(np.isfinite(X)) or not np.all(np.isfinite(pi)):
+    if not (
+        np.issubdtype(X.dtype, np.number)
+        and np.issubdtype(pi.dtype, np.number)
+        and np.issubdtype(m.dtype, np.number)
+        and np.issubdtype(S.dtype, np.number)
+    ):
         return None, None
 
-    if not np.all(np.isfinite(m)) or not np.all(np.isfinite(S)):
+    if not (
+        np.all(np.isfinite(X))
+        and np.all(np.isfinite(pi))
+        and np.all(np.isfinite(m))
+        and np.all(np.isfinite(S))
+    ):
         return None, None
 
     if np.any(pi < 0) or not np.isclose(np.sum(pi), 1):
         return None, None
 
-    # Calculate the weighted probability for each cluster
     weighted = np.zeros((k, n))
 
     for i in range(k):
@@ -52,16 +61,13 @@ def expectation(X, pi, m, S):
 
         weighted[i] = pi[i] * P
 
-    # Calculate the total probability for each data point
     total = np.sum(weighted, axis=0)
 
     if np.any(total <= 0) or not np.all(np.isfinite(total)):
         return None, None
 
-    # Calculate posterior probabilities
     g = weighted / total
 
-    # Calculate the total log likelihood
-    l = np.sum(np.log(total))
+    log_likelihood = np.sum(np.log(total))
 
-    return g, l
+    return g, log_likelihood
